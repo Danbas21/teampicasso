@@ -1,0 +1,38 @@
+// firestore.rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Boxer info - Solo lectura pública
+    match /boxer/{boxerId} {
+      allow read: if true;
+      allow write: if false; // Solo admin via consola
+    }
+    
+    // Fights - Solo lectura pública
+    match /fights/{fightId} {
+      allow read: if true;
+      allow write: if false; // Solo admin
+    }
+    
+    // Comments - Lectura de aprobados, escritura anónima con validación
+    match /comments/{commentId} {
+      allow read: if resource.data.isApproved == true;
+      allow create: if request.resource.data.name is string &&
+                       request.resource.data.name.size() >= 2 &&
+                       request.resource.data.name.size() <= 50 &&
+                       request.resource.data.message is string &&
+                       request.resource.data.message.size() >= 10 &&
+                       request.resource.data.message.size() <= 500 &&
+                       request.resource.data.isApproved == false;
+      allow update, delete: if false; // Solo admin
+    }
+    
+    // Sponsors - Solo lectura pública
+    match /sponsors/{sponsorId} {
+      allow read: if resource.data.isActive == true;
+      allow write: if false; // Solo admin
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// storage.rules
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Public read access
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Solo admin via consola o SDK
+    }
+  }
+}
